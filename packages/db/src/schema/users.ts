@@ -8,6 +8,7 @@ export const users = pgTable("users", {
   email: text("email").unique().notNull(),
   name: text("name"),
   image: text("image"),
+  emailVerified: timestamp("email_verified", { withTimezone: true }),
   timezone: text("timezone").default("UTC"),
   onboardingCompletedAt: timestamp("onboarding_completed_at", {
     withTimezone: true,

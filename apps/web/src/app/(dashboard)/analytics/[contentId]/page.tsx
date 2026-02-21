@@ -126,8 +126,9 @@ export default function ContentAnalyticsPage() {
   }
 
   const contentPiece = data?.contentPiece;
-  const metrics = data?.metrics;
-  const retentionData = data?.retentionData;
+  const latestSnapshot = data?.snapshots?.[0];
+  const metrics = latestSnapshot;
+  const retentionData = data?.retentionData as number[] | null | undefined;
   const platform = contentPiece?.platform;
   const isYouTube = platform === Platform.YOUTUBE;
   const hasRetentionData = retentionData && retentionData.length > 0;
@@ -160,8 +161,8 @@ export default function ContentAnalyticsPage() {
             contentId={contentId}
             platform={platform}
             retentionData={retentionData}
-            averageRetention={metrics?.averageRetention}
-            dropOffPoints={data?.dropOffPoints}
+            averageRetention={undefined}
+            dropOffPoints={undefined}
           />
 
           {/* Performance Metrics Grid */}
@@ -169,38 +170,38 @@ export default function ContentAnalyticsPage() {
             <MetricTile
               icon={Eye}
               label="Views"
-              value={metrics?.views}
-              comparison={metrics?.viewsVsAvg}
+              value={metrics?.views ?? undefined}
+              comparison={undefined}
             />
             <MetricTile
               icon={Heart}
               label="Likes"
-              value={metrics?.likes}
-              comparison={metrics?.likesVsAvg}
+              value={metrics?.likes ?? undefined}
+              comparison={undefined}
             />
             <MetricTile
               icon={MessageCircle}
               label="Comments"
-              value={metrics?.comments}
-              comparison={metrics?.commentsVsAvg}
+              value={metrics?.comments ?? undefined}
+              comparison={undefined}
             />
             <MetricTile
               icon={Share2}
               label="Shares"
-              value={metrics?.shares}
-              comparison={metrics?.sharesVsAvg}
+              value={metrics?.shares ?? undefined}
+              comparison={undefined}
             />
             <MetricTile
               icon={Bookmark}
               label="Saves"
-              value={metrics?.saves}
-              comparison={metrics?.savesVsAvg}
+              value={metrics?.saves ?? undefined}
+              comparison={undefined}
             />
             <MetricTile
               icon={Zap}
               label="Performance Score"
-              value={metrics?.performanceScore}
-              comparison={metrics?.scoreVsAvg}
+              value={metrics?.performanceScore ?? undefined}
+              comparison={undefined}
               isScore
             />
           </div>
@@ -214,23 +215,17 @@ export default function ContentAnalyticsPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {data?.aiAssessment ? (
-                <p className="text-sm leading-relaxed">
-                  {data.aiAssessment}
+              <div className="flex flex-col items-center py-4 text-center">
+                <BarChart3 className="h-8 w-8 text-muted-foreground" />
+                <p className="mt-2 text-sm font-medium">
+                  AI performance assessment coming soon
                 </p>
-              ) : (
-                <div className="flex flex-col items-center py-4 text-center">
-                  <BarChart3 className="h-8 w-8 text-muted-foreground" />
-                  <p className="mt-2 text-sm font-medium">
-                    AI performance assessment coming soon
-                  </p>
-                  <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-                    Once you have enough data, Genesis will analyze why this
-                    content performed the way it did and suggest improvements
-                    for future content.
-                  </p>
-                </div>
-              )}
+                <p className="mt-1 max-w-sm text-xs text-muted-foreground">
+                  Once you have enough data, Genesis will analyze why this
+                  content performed the way it did and suggest improvements
+                  for future content.
+                </p>
+              </div>
             </CardContent>
           </Card>
         </div>
@@ -366,7 +361,7 @@ function ManualRetentionForm({
 
     submitMutation.mutate({
       contentPieceId: contentId,
-      platform: (platform ?? Platform.INSTAGRAM) as typeof Platform.YOUTUBE,
+      platform: (platform ?? Platform.INSTAGRAM) as "instagram" | "tiktok",
       retentionData: values,
     });
   };
@@ -530,20 +525,17 @@ function ContentInfoSidebar({
 }: {
   contentPiece?: {
     id: string;
-    title: string;
+    title?: string | null;
     topic?: string | null;
     mission?: string | null;
     platform?: string | null;
     format?: string | null;
     status?: string | null;
-    postedAt?: string | null;
+    postedAt?: Date | string | null;
     pillarId?: string | null;
-    pillarName?: string | null;
-    pillarColor?: string | null;
+    pillar?: { name: string; color: string | null } | null;
     seriesId?: string | null;
-    seriesName?: string | null;
-    repurposingLevel?: number | null;
-    parentPlatform?: string | null;
+    ladderPosition?: number | null;
   } | null;
 }) {
   if (!contentPiece) return null;
@@ -577,7 +569,7 @@ function ContentInfoSidebar({
         )}
 
         {/* Pillar */}
-        {contentPiece.pillarName && (
+        {contentPiece.pillar?.name && (
           <div className="flex items-center justify-between">
             <span className="text-xs text-muted-foreground">Pillar</span>
             <div className="flex items-center gap-1.5">
@@ -585,11 +577,11 @@ function ContentInfoSidebar({
                 className="h-2.5 w-2.5 rounded-full"
                 style={{
                   backgroundColor:
-                    contentPiece.pillarColor ?? "hsl(var(--primary))",
+                    contentPiece.pillar.color ?? "hsl(var(--primary))",
                 }}
               />
               <span className="text-xs font-medium">
-                {contentPiece.pillarName}
+                {contentPiece.pillar.name}
               </span>
             </div>
           </div>
@@ -632,29 +624,23 @@ function ContentInfoSidebar({
           <div className="flex items-center justify-between">
             <span className="text-xs text-muted-foreground">Posted</span>
             <span className="text-xs font-medium">
-              {new Date(contentPiece.postedAt).toLocaleDateString()}
+              {contentPiece.postedAt instanceof Date
+                ? contentPiece.postedAt.toLocaleDateString()
+                : new Date(contentPiece.postedAt).toLocaleDateString()}
             </span>
           </div>
         )}
 
         <Separator />
 
-        {/* Series link */}
-        {contentPiece.seriesName && (
-          <div className="space-y-1">
-            <span className="text-xs text-muted-foreground">Series</span>
-            <p className="text-xs font-medium">{contentPiece.seriesName}</p>
-          </div>
-        )}
-
         {/* Repurposing ladder */}
-        {contentPiece.repurposingLevel != null && (
+        {contentPiece.ladderPosition != null && (
           <div className="flex items-center justify-between">
             <span className="text-xs text-muted-foreground">
               Repurpose Level
             </span>
             <span className="text-xs font-medium">
-              Level {contentPiece.repurposingLevel}
+              Level {contentPiece.ladderPosition}
             </span>
           </div>
         )}

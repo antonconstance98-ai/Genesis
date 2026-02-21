@@ -38,7 +38,7 @@ const youtubeRouter = router({
   /**
    * Generate the YouTube OAuth URL for the user to authorize.
    */
-  getAuthUrl: protectedProcedure.query(() => {
+  getAuthUrl: protectedProcedure.mutation(() => {
     ensureConfigured("YouTube", YOUTUBE_CLIENT_ID);
 
     const scopes = [
@@ -112,10 +112,10 @@ const youtubeRouter = router({
         await ctx.db
           .update(accounts)
           .set({
-            accessToken: tokens.access_token,
-            refreshToken: tokens.refresh_token ?? existing.refreshToken,
-            expiresAt,
-            tokenType: tokens.token_type,
+            access_token: tokens.access_token,
+            refresh_token: tokens.refresh_token ?? existing.refresh_token,
+            expires_at: expiresAt,
+            token_type: tokens.token_type,
             scope: tokens.scope,
           })
           .where(eq(accounts.id, existing.id));
@@ -125,10 +125,10 @@ const youtubeRouter = router({
           type: "oauth",
           provider: "youtube",
           providerAccountId: userId, // Will be updated after first sync
-          accessToken: tokens.access_token,
-          refreshToken: tokens.refresh_token ?? null,
-          expiresAt,
-          tokenType: tokens.token_type,
+          access_token: tokens.access_token,
+          refresh_token: tokens.refresh_token ?? null,
+          expires_at: expiresAt,
+          token_type: tokens.token_type,
           scope: tokens.scope,
         });
       }
@@ -164,7 +164,7 @@ const youtubeRouter = router({
       ),
       columns: {
         id: true,
-        expiresAt: true,
+        expires_at: true,
         scope: true,
       },
     });
@@ -173,8 +173,8 @@ const youtubeRouter = router({
       return { connected: false, configured: !!YOUTUBE_CLIENT_ID };
     }
 
-    const isExpired = account.expiresAt
-      ? account.expiresAt < Math.floor(Date.now() / 1000)
+    const isExpired = account.expires_at
+      ? account.expires_at < Math.floor(Date.now() / 1000)
       : false;
 
     return {
@@ -192,7 +192,7 @@ const instagramRouter = router({
   /**
    * Generate the Instagram OAuth URL.
    */
-  getAuthUrl: protectedProcedure.query(() => {
+  getAuthUrl: protectedProcedure.mutation(() => {
     ensureConfigured("Instagram", INSTAGRAM_CLIENT_ID);
 
     const scopes = [
@@ -290,10 +290,10 @@ const instagramRouter = router({
         await ctx.db
           .update(accounts)
           .set({
-            accessToken: longTokenData.access_token,
+            access_token: longTokenData.access_token,
             providerAccountId: shortTokenData.user_id,
-            expiresAt,
-            tokenType: longTokenData.token_type,
+            expires_at: expiresAt,
+            token_type: longTokenData.token_type,
           })
           .where(eq(accounts.id, existing.id));
       } else {
@@ -302,9 +302,9 @@ const instagramRouter = router({
           type: "oauth",
           provider: "instagram",
           providerAccountId: shortTokenData.user_id,
-          accessToken: longTokenData.access_token,
-          expiresAt,
-          tokenType: longTokenData.token_type,
+          access_token: longTokenData.access_token,
+          expires_at: expiresAt,
+          token_type: longTokenData.token_type,
           scope: "instagram_basic,instagram_manage_insights",
         });
       }
@@ -340,7 +340,7 @@ const instagramRouter = router({
       ),
       columns: {
         id: true,
-        expiresAt: true,
+        expires_at: true,
         scope: true,
       },
     });
@@ -349,8 +349,8 @@ const instagramRouter = router({
       return { connected: false, configured: !!INSTAGRAM_CLIENT_ID };
     }
 
-    const isExpired = account.expiresAt
-      ? account.expiresAt < Math.floor(Date.now() / 1000)
+    const isExpired = account.expires_at
+      ? account.expires_at < Math.floor(Date.now() / 1000)
       : false;
 
     return {
@@ -368,7 +368,7 @@ const tiktokRouter = router({
   /**
    * Generate the TikTok OAuth URL.
    */
-  getAuthUrl: protectedProcedure.query(() => {
+  getAuthUrl: protectedProcedure.mutation(() => {
     ensureConfigured("TikTok", TIKTOK_CLIENT_KEY);
 
     const scopes = ["user.info.basic", "video.list"].join(",");
@@ -440,11 +440,11 @@ const tiktokRouter = router({
         await ctx.db
           .update(accounts)
           .set({
-            accessToken: tokens.access_token,
-            refreshToken: tokens.refresh_token,
+            access_token: tokens.access_token,
+            refresh_token: tokens.refresh_token,
             providerAccountId: tokens.open_id,
-            expiresAt,
-            tokenType: tokens.token_type,
+            expires_at: expiresAt,
+            token_type: tokens.token_type,
             scope: tokens.scope,
           })
           .where(eq(accounts.id, existing.id));
@@ -454,10 +454,10 @@ const tiktokRouter = router({
           type: "oauth",
           provider: "tiktok",
           providerAccountId: tokens.open_id,
-          accessToken: tokens.access_token,
-          refreshToken: tokens.refresh_token,
-          expiresAt,
-          tokenType: tokens.token_type,
+          access_token: tokens.access_token,
+          refresh_token: tokens.refresh_token,
+          expires_at: expiresAt,
+          token_type: tokens.token_type,
           scope: tokens.scope,
         });
       }
@@ -493,7 +493,7 @@ const tiktokRouter = router({
       ),
       columns: {
         id: true,
-        expiresAt: true,
+        expires_at: true,
         scope: true,
       },
     });
@@ -502,8 +502,8 @@ const tiktokRouter = router({
       return { connected: false, configured: !!TIKTOK_CLIENT_KEY };
     }
 
-    const isExpired = account.expiresAt
-      ? account.expiresAt < Math.floor(Date.now() / 1000)
+    const isExpired = account.expires_at
+      ? account.expires_at < Math.floor(Date.now() / 1000)
       : false;
 
     return {

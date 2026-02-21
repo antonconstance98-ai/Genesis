@@ -165,7 +165,7 @@ export default function ReservoirPage() {
     },
   });
 
-  const items = isSearching ? (searchQuery.data ?? []) : (listQuery.data ?? []);
+  const items = (isSearching ? (searchQuery.data ?? []) : (listQuery.data ?? [])) as NonNullable<typeof listQuery.data>;
   const isLoading = isSearching ? searchQuery.isLoading : listQuery.isLoading;
 
   // Helpers

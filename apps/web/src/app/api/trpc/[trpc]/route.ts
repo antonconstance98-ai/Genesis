@@ -3,6 +3,8 @@ import { appRouter } from "@genesis/api";
 import { auth } from "@/lib/auth";
 import { db } from "@genesis/db";
 
+export const dynamic = "force-dynamic";
+
 const handler = async (req: Request) => {
   const session = await auth();
 

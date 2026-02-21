@@ -106,10 +106,17 @@ export default function BriefsPage() {
 
     return queries
       .filter((q) => q.query.data != null)
-      .map((q) => ({
-        weekStart: q.query.data?.weekStart ?? q.weekStart,
-        ...q.query.data!,
-      }));
+      .map((q) => {
+        const d = q.query.data!;
+        return {
+          weekStart: d.weekStart ?? q.weekStart,
+          content: d.content ?? undefined,
+          metrics: d.metrics as
+            | { totalViews?: number; totalContent?: number; avgRetention?: number }
+            | undefined,
+          recommendations: d.recommendations as string[] | undefined,
+        };
+      });
   }, [
     latestBriefQuery.data,
     week1Query.data,

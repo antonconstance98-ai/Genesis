@@ -60,16 +60,8 @@ export default function StrategyLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // Fetch all content pieces from the last 30 days for balance trackers
-  const thirtyDaysAgo = useMemo(() => {
-    const d = new Date();
-    d.setDate(d.getDate() - 30);
-    return d.toISOString();
-  }, []);
-
-  const contentQuery = trpc.contentPieces.list.useQuery({
-    since: thirtyDaysAgo,
-  });
+  // Fetch content pieces for balance trackers
+  const contentQuery = trpc.contentPieces.list.useQuery({});
   const pillarsQuery = trpc.pillars.list.useQuery();
 
   const pieces = contentQuery.data ?? [];

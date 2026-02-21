@@ -141,7 +141,14 @@ export default function ScriptEditorPage() {
     return m;
   }, [pillars]);
 
-  const creatorVision = creatorVisionQuery.data ?? null;
+  const creatorVisionRaw = creatorVisionQuery.data ?? null;
+  const creatorVision = creatorVisionRaw
+    ? {
+        ...creatorVisionRaw,
+        avatar: creatorVisionRaw.avatar as string | null,
+        uniqueness: creatorVisionRaw.uniqueness as string | null,
+      }
+    : null;
 
   // ── Local state ────────────────────────────────────────
 
@@ -497,8 +504,8 @@ export default function ScriptEditorPage() {
         creatorVision: creatorVision
           ? {
               coreMessage: creatorVision.coreMessage,
-              avatar: creatorVision.avatar,
-              uniqueness: creatorVision.uniqueness,
+              avatar: (creatorVision.avatar as string | null) ?? undefined,
+              uniqueness: (creatorVision.uniqueness as string | null) ?? undefined,
               brandVoice: creatorVision.brandVoice,
             }
           : undefined,

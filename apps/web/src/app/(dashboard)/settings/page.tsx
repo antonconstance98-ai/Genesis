@@ -668,12 +668,9 @@ function IntegrationRow({ config }: { config: IntegrationItemConfig }) {
           <p className="text-xs text-muted-foreground">
             {config.description}
           </p>
-          {statusQuery.data?.accountName && (
+          {isConnected && (
             <p className="mt-0.5 text-xs text-foreground">
-              Connected as{" "}
-              <span className="font-medium">
-                {statusQuery.data.accountName}
-              </span>
+              Connected
             </p>
           )}
         </div>

@@ -1,5 +1,8 @@
-import { auth } from "@/lib/auth";
+import NextAuth from "next-auth";
+import { authConfig } from "@/lib/auth.config";
 import { NextResponse } from "next/server";
+
+const { auth } = NextAuth(authConfig);
 
 const protectedRoutes = [
   "/command-center",
@@ -49,8 +52,6 @@ export default auth((req) => {
     !pathname.startsWith("/onboarding")
   ) {
     const session = req.auth;
-    // Check if user has completed onboarding
-    // The onboardingCompletedAt field is checked via the session
     if (!(session as any)?.user?.onboardingCompletedAt) {
       return NextResponse.redirect(new URL("/onboarding", req.url));
     }

@@ -31,7 +31,42 @@ import { EmptyState } from "@/components/shared/empty-state";
 
 export default function CyclesPage() {
   const cycleQuery = trpc.analytics.getCycleData.useQuery({});
-  const data = cycleQuery.data;
+  const rawData = cycleQuery.data;
+
+  // getCycleData returns a single cycle or array; we always call with {} so expect array
+  const cycles = Array.isArray(rawData) ? rawData : rawData ? [rawData] : [];
+  const currentCycleRaw = cycles.find((c) => !c.completedAt);
+  const pastCyclesRaw = cycles.filter((c) => c.completedAt);
+
+  const currentCycle = currentCycleRaw
+    ? {
+        cycleNumber: currentCycleRaw.cycleNumber ?? 1,
+        videoCount: currentCycleRaw.videoCount ?? 0,
+        targetCount: 20,
+        analysisAvailable:
+          !!currentCycleRaw.analysis || !!currentCycleRaw.patterns,
+        analysis: currentCycleRaw.patterns as
+          | {
+              patterns?: { name: string; description: string; confidence: number }[];
+              recommendations?: string[];
+              topPerformingAttributes?: { attribute: string; impact: string }[];
+            }
+          | undefined,
+      }
+    : null;
+
+  const pastCycles = pastCyclesRaw.map((c) => ({
+    cycleNumber: c.cycleNumber ?? 0,
+    videoCount: c.videoCount ?? 0,
+    completedAt: c.completedAt?.toISOString(),
+    analysis: c.patterns as
+      | {
+          patterns?: { name: string; description: string; confidence: number }[];
+          recommendations?: string[];
+          topPerformingAttributes?: { attribute: string; impact: string }[];
+        }
+      | undefined,
+  }));
 
   return (
     <div className="space-y-6">
@@ -59,7 +94,7 @@ export default function CyclesPage() {
       {cycleQuery.isLoading && <CyclesLoading />}
 
       {/* Empty state */}
-      {!cycleQuery.isLoading && !data?.currentCycle && (
+      {!cycleQuery.isLoading && !currentCycle && (
         <EmptyState
           icon={Target}
           title="No cycles started yet"
@@ -68,16 +103,14 @@ export default function CyclesPage() {
       )}
 
       {/* Current Cycle */}
-      {!cycleQuery.isLoading && data?.currentCycle && (
-        <CurrentCycleCard cycle={data.currentCycle} />
+      {!cycleQuery.isLoading && currentCycle && (
+        <CurrentCycleCard cycle={currentCycle} />
       )}
 
       {/* Past Cycles */}
-      {!cycleQuery.isLoading &&
-        data?.pastCycles &&
-        data.pastCycles.length > 0 && (
-          <PastCyclesList cycles={data.pastCycles} />
-        )}
+      {!cycleQuery.isLoading && pastCycles.length > 0 && (
+        <PastCyclesList cycles={pastCycles} />
+      )}
 
       {/* How it works */}
       <HowItWorksCard />

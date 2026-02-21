@@ -75,7 +75,7 @@ services:
 
   # ── Temporal UI ──────────────────────────────────────────────────────
   temporal-ui:
-    image: temporalio/ui:2.32
+    image: temporalio/ui:latest
     container_name: genesis-temporal-ui
     ports:
       - "8233:8080"

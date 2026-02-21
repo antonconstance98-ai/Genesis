@@ -104,15 +104,16 @@ const STATUS_LABELS: Record<string, string> = {
 
 interface ContentPiece {
   id: string;
-  title: string;
-  topic: string | null;
-  mission: string | null;
-  status: string;
-  platform: string | null;
-  format: string | null;
-  pillarId: string | null;
-  scheduledDate: string | null;
-  createdAt: string;
+  title?: string | null;
+  topic?: string | null;
+  mission?: string | null;
+  status?: string | null;
+  platform?: string | null;
+  format?: string | null;
+  pillarId?: string | null;
+  scheduledAt?: Date | string | null;
+  createdAt: Date | string;
+  [key: string]: unknown;
 }
 
 // ── Main Page ──────────────────────────────────────────────
@@ -159,8 +160,9 @@ export default function StrategyQueuePage() {
       groups[col.key] = [];
     }
     for (const piece of filteredPieces) {
-      if (groups[piece.status]) {
-        groups[piece.status].push(piece);
+      const status = piece.status ?? "idea";
+      if (groups[status]) {
+        groups[status].push(piece);
       }
     }
     return groups;
@@ -406,7 +408,7 @@ function PipelineCard({
     onSuccess: () => {
       utils.contentPieces.list.invalidate();
       utils.calendar.getSlots.invalidate();
-      onStatusChange(piece.status);
+      onStatusChange(piece.status ?? "idea");
     },
   });
 
@@ -458,9 +460,9 @@ function PipelineCard({
           {/* Platform + date row */}
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             {PlatformIcon && <PlatformIcon className="h-3 w-3" />}
-            {piece.scheduledDate && (
+            {piece.scheduledAt && (
               <span>
-                {new Date(piece.scheduledDate).toLocaleDateString("default", {
+                {new Date(piece.scheduledAt).toLocaleDateString("default", {
                   month: "short",
                   day: "numeric",
                 })}
@@ -471,11 +473,11 @@ function PipelineCard({
           {/* Status change */}
           <div className="pt-1">
             <Select
-              value={piece.status}
+              value={piece.status ?? "idea"}
               onChange={(e) => {
                 updatePiece.mutate({
                   id: piece.id,
-                  status: e.target.value as ContentStatus,
+                  data: { status: e.target.value as ContentStatus },
                 });
               }}
               className="h-7 text-[10px]"
@@ -524,13 +526,13 @@ function EditContentDialog({
   onClose,
   onUpdated,
 }: EditContentDialogProps) {
-  const [title, setTitle] = useState(piece.title);
+  const [title, setTitle] = useState(piece.title ?? "");
   const [topic, setTopic] = useState(piece.topic ?? "");
   const [mission, setMission] = useState(piece.mission ?? ContentMission.ATTRACT);
   const [pillarId, setPillarId] = useState(piece.pillarId ?? "");
   const [platform, setPlatform] = useState(piece.platform ?? Platform.YOUTUBE);
   const [format, setFormat] = useState(piece.format ?? ContentFormat.LONG_FORM);
-  const [status, setStatus] = useState(piece.status);
+  const [status, setStatus] = useState(piece.status ?? "idea");
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const updatePiece = trpc.contentPieces.update.useMutation();
@@ -542,13 +544,15 @@ function EditContentDialog({
     try {
       await updatePiece.mutateAsync({
         id: piece.id,
-        title: title.trim(),
-        topic: topic.trim() || undefined,
-        mission: mission as ContentMission,
-        pillarId: pillarId || undefined,
-        platform: platform as Platform,
-        format: format as ContentFormat,
-        status: status as ContentStatus,
+        data: {
+          title: title.trim(),
+          topic: topic.trim() || undefined,
+          mission: mission as ContentMission,
+          pillarId: pillarId || undefined,
+          platform: platform as Platform,
+          format: format as ContentFormat,
+          status: status as ContentStatus,
+        },
       });
       onUpdated();
     } catch {

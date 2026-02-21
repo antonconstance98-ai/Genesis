@@ -109,11 +109,12 @@ export default function CommandCenterPage() {
   // Individual queries kept for calendar 7-day view (dashboard only returns today)
   const calendarRange = useMemo(() => {
     const today = new Date();
+    today.setHours(0, 0, 0, 0);
     const endDate = new Date(today);
     endDate.setDate(endDate.getDate() + 6);
     return {
-      startDate: formatDateString(today),
-      endDate: formatDateString(endDate),
+      startDate: today,
+      endDate,
     };
   }, []);
 

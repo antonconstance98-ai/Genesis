@@ -20,7 +20,7 @@ export const researchRouter = router({
         .optional()
     )
     .query(async ({ ctx, input }) => {
-      const filters = input ?? {};
+      const filters = input ?? ({} as Partial<NonNullable<typeof input>>);
 
       const conditions = [eq(researchItems.userId, ctx.session.user.id)];
 

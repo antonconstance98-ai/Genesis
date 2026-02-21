@@ -19,7 +19,7 @@ export const scriptsRouter = router({
         .optional()
     )
     .query(async ({ ctx, input }) => {
-      const filters = input ?? {};
+      const filters = input ?? ({} as Partial<NonNullable<typeof input>>);
 
       const conditions = [eq(scripts.userId, ctx.session.user.id)];
 

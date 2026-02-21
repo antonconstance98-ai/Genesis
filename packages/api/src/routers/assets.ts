@@ -23,7 +23,7 @@ export const assetsRouter = router({
     )
     .query(async ({ ctx, input }) => {
       const userId = ctx.session.user.id;
-      const filters = input ?? {};
+      const filters = input ?? ({} as Partial<NonNullable<typeof input>>);
 
       const conditions = [eq(assets.userId, userId)];
 

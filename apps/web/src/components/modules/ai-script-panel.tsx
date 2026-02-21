@@ -39,7 +39,7 @@ interface CreatorVisionData {
 
 interface ContentPieceData {
   id: string;
-  title: string;
+  title?: string | null;
   mission?: string | null;
   platform?: string | null;
   pillarId?: string | null;

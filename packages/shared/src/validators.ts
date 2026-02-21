@@ -42,7 +42,7 @@ export type CreatorVisionInput = z.infer<typeof creatorVisionSchema>;
 export const pillarSchema = z.object({
   name: z.string().min(1).max(100),
   description: z.string().max(500).optional(),
-  keywords: z.array(z.string().max(50)).max(20).default([]),
+  keywords: z.array(z.string().max(50)).max(50).default([]),
   color: z
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/)

@@ -174,16 +174,20 @@ interface CalendarSlot {
   id: string;
   contentPieceId: string | null;
   date: string;
-  isRestWeek: boolean;
+  isRestWeek?: boolean;
+  platform?: string | null;
+  timeSlot?: string | null;
+  isContentSeason?: boolean | null;
   contentPiece?: {
     id: string;
-    title: string;
-    mission: string | null;
-    status: string;
-    platform: string | null;
-    format: string | null;
-    pillarId: string | null;
+    title?: string | null;
+    mission?: string | null;
+    status?: string | null;
+    platform?: string | null;
+    format?: string | null;
+    pillarId?: string | null;
   } | null;
+  [key: string]: unknown;
 }
 
 // ── Main Page ──────────────────────────────────────────────
@@ -213,16 +217,10 @@ export default function StrategyCalendarPage() {
       start.setDate(start.getDate() - first.getDay());
       const end = new Date(last);
       end.setDate(end.getDate() + (6 - last.getDay()));
-      return {
-        startDate: formatDateString(start),
-        endDate: formatDateString(end),
-      };
+      return { startDate: start, endDate: end };
     } else {
       const days = getWeekDays(weekBase);
-      return {
-        startDate: formatDateString(days[0]),
-        endDate: formatDateString(days[6]),
-      };
+      return { startDate: days[0], endDate: days[6] };
     }
   }, [viewMode, currentYear, currentMonth, weekBase]);
 
@@ -810,7 +808,7 @@ function NewContentDialog({
 
       await createSlot.mutateAsync({
         contentPieceId: piece.id,
-        date: scheduledDate,
+        date: new Date(scheduledDate + "T00:00:00"),
       });
 
       onCreated();
@@ -987,12 +985,14 @@ function EditSlotDialog({
     try {
       await updatePiece.mutateAsync({
         id: piece.id,
-        title: title.trim(),
-        mission: mission as ContentMission,
-        pillarId: pillarId || undefined,
-        platform: platform as Platform,
-        format: format as ContentFormat,
-        status: status as ContentStatus,
+        data: {
+          title: title.trim(),
+          mission: mission as ContentMission,
+          pillarId: pillarId || undefined,
+          platform: platform as Platform,
+          format: format as ContentFormat,
+          status: status as ContentStatus,
+        },
       });
       onUpdated();
     } catch {

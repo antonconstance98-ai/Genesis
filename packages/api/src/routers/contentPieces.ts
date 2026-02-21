@@ -27,7 +27,7 @@ export const contentPiecesRouter = router({
         .optional()
     )
     .query(async ({ ctx, input }) => {
-      const filters = input ?? {};
+      const filters = input ?? ({} as Partial<NonNullable<typeof input>>);
 
       // Build where conditions
       const conditions = [eq(contentPieces.userId, ctx.session.user.id)];

@@ -115,11 +115,71 @@ export default function AnalyticsPage() {
   const cycleQuery = trpc.analytics.getCycleData.useQuery({});
 
   const overview = overviewQuery.data;
-  const brief = weeklyBriefQuery.data;
-  const missions = missionQuery.data;
-  const pillars = pillarQuery.data;
-  const platforms = platformQuery.data;
-  const cycle = cycleQuery.data;
+  const briefRaw = weeklyBriefQuery.data;
+  const brief = briefRaw
+    ? {
+        weekStart: briefRaw.weekStart ?? undefined,
+        content: briefRaw.content ?? undefined,
+        recommendations: briefRaw.recommendations as string[] | undefined,
+      }
+    : null;
+  const missionsRaw = missionQuery.data;
+  const missions = missionsRaw
+    ? {
+        missions: missionsRaw.map((m) => ({
+          mission: m.mission,
+          avgViews: m.contentCount > 0 ? m.totalViews / m.contentCount : 0,
+          avgRetention: m.avgScore,
+          contentCount: m.contentCount,
+        })),
+        bestMission: missionsRaw[0]?.mission,
+      }
+    : null;
+  const pillarsRaw = pillarQuery.data;
+  const pillars = pillarsRaw
+    ? {
+        pillars: pillarsRaw.map((p) => ({
+          pillarId: p.pillarId,
+          pillarName: p.pillarName,
+          avgViews: p.contentCount > 0 ? p.totalViews / p.contentCount : 0,
+          avgRetention: p.avgScore,
+          contentCount: p.contentCount,
+        })),
+      }
+    : null;
+  const platformsRaw = platformQuery.data;
+  const platforms = platformsRaw
+    ? {
+        platforms: platformsRaw.map((p) => ({
+          platform: p.platform,
+          totalViews: p.totalViews,
+          avgEngagementRate: p.engagementRate / 100,
+          contentCount: p.contentCount,
+        })),
+      }
+    : null;
+  const cycleRaw = cycleQuery.data;
+  // getCycleData returns a single cycle or array; we call with {} so expect array
+  const cycleArr = Array.isArray(cycleRaw) ? cycleRaw : cycleRaw ? [cycleRaw] : [];
+  const currentCycleRaw = cycleArr.find((c) => !c.completedAt);
+  const cycle = {
+    currentCycle: currentCycleRaw
+      ? {
+          cycleNumber: currentCycleRaw.cycleNumber ?? 1,
+          videoCount: currentCycleRaw.videoCount ?? 0,
+          targetCount: 20,
+          analysisAvailable:
+            !!currentCycleRaw.analysis || !!currentCycleRaw.patterns,
+        }
+      : undefined,
+    pastCycles: cycleArr
+      .filter((c) => c.completedAt)
+      .map((c) => ({
+        cycleNumber: c.cycleNumber ?? 0,
+        videoCount: c.videoCount ?? 0,
+        completedAt: c.completedAt?.toISOString(),
+      })),
+  };
 
   return (
     <div className="space-y-6">
@@ -160,17 +220,12 @@ export default function AnalyticsPage() {
           icon={Eye}
           isLoading={overviewQuery.isLoading}
           value={overview?.totalViews}
-          delta={overview?.viewsDelta}
-          sparklineData={overview?.viewsSparkline}
         />
         <MetricCard
-          title="Retention / Watch Time"
+          title="Performance Score"
           icon={Clock}
           isLoading={overviewQuery.isLoading}
-          value={overview?.averageRetention}
-          delta={overview?.retentionDelta}
-          sparklineData={overview?.retentionSparkline}
-          isPercentage
+          value={overview?.overallPerformanceScore}
         />
       </div>
 

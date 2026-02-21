@@ -347,15 +347,17 @@ function SeriesFormDialog({
       if (isEditing && series) {
         await updateSeries.mutateAsync({
           id: series.id,
-          name: name.trim(),
-          cadence: cadence.trim() || undefined,
-          pillarId: pillarId || undefined,
-          mission: mission as ContentMission,
+          data: {
+            name: name.trim(),
+            cadence: cadence.trim() || undefined,
+            pillarId: pillarId || undefined,
+            mission: mission as ContentMission,
+          },
         });
       } else {
         await createSeries.mutateAsync({
           name: name.trim(),
-          cadence: cadence.trim() || undefined,
+          cadence: cadence.trim(),
           pillarId: pillarId || undefined,
           mission: mission as ContentMission,
         });
